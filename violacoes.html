@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Violações & Dados — ODS 8</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&family=DM+Mono&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0a0a08; --surface: #111110; --card: #1a1a17;
+      --amber: #f5a623; --amber-dim: #c47d0e; --cream: #f2ead8;
+      --muted: #8a8a7a; --white: #faf8f2; --red: #c0392b;
+      --red-soft: rgba(192,57,43,.15); --green: #27ae60;
+    }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--white); font-family: 'DM Sans', sans-serif; font-weight: 300; overflow-x: hidden; }
+
+    nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 1rem 2rem; background: rgba(10,10,8,.85); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(245,166,35,.12); }
+    .nav-logo { font-family: 'Playfair Display', serif; font-size: 1.15rem; color: var(--amber); text-decoration: none; }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; transition: color .25s; }
+    .nav-links a:hover, .nav-links a.active { color: var(--amber); }
+    .burger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; }
+    .burger span { width: 26px; height: 2px; background: var(--cream); }
+    .mobile-menu { display: none; flex-direction: column; position: fixed; top: 64px; left: 0; right: 0; background: var(--surface); z-index: 99; border-bottom: 1px solid rgba(245,166,35,.15); }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a { color: var(--cream); text-decoration: none; padding: 1rem 2rem; border-bottom: 1px solid rgba(255,255,255,.05); }
+    .mobile-menu a:hover { background: var(--card); color: var(--amber); }
+
+    .page-header {
+      padding: 10rem 2rem 5rem;
+      background: linear-gradient(135deg, var(--surface) 0%, var(--bg) 60%);
+      border-bottom: 1px solid rgba(192,57,43,.15);
+      position: relative; overflow: hidden;
+    }
+    .page-header::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 70% 60% at 20% 30%, rgba(192,57,43,.07), transparent);
+    }
+    .page-header-inner { max-width: 1200px; margin: 0 auto; position: relative; }
+    .page-tag { font-family: 'DM Mono', monospace; font-size: .65rem; letter-spacing: .2em; text-transform: uppercase; color: var(--red); margin-bottom: 1rem; display: block; }
+    .page-title { font-family: 'Playfair Display', serif; font-size: clamp(2.5rem, 7vw, 5.5rem); font-weight: 900; color: var(--cream); line-height: 1; margin-bottom: 1.5rem; }
+    .page-intro { color: var(--muted); font-size: 1.05rem; line-height: 1.8; max-width: 620px; }
+
+    section { padding: 5rem 2rem; max-width: 1200px; margin: 0 auto; }
+    .section-label { font-family: 'DM Mono', monospace; font-size: .65rem; letter-spacing: .18em; text-transform: uppercase; color: var(--amber); margin-bottom: 1rem; }
+    .section-title { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 700; color: var(--cream); margin-bottom: 2rem; }
+
+    /* ALERT STATS */
+    .alert-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-top: 2rem; }
+    .alert-stat {
+      background: var(--card);
+      border: 1px solid rgba(192,57,43,.2);
+      border-left: 4px solid var(--red);
+      padding: 1.75rem 1.5rem;
+    }
+    .alert-num { font-family: 'Playfair Display', serif; font-size: 2.5rem; font-weight: 900; color: var(--red); line-height: 1; }
+    .alert-desc { font-size: .85rem; color: var(--muted); margin-top: .4rem; line-height: 1.5; }
+
+    /* BAR CHART */
+    .bar-chart { display: flex; flex-direction: column; gap: 1.25rem; margin-top: 2rem; }
+    .bar-row { display: flex; align-items: center; gap: 1rem; }
+    .bar-label { font-size: .82rem; color: var(--cream); min-width: 160px; }
+    .bar-track { flex: 1; height: 10px; background: rgba(255,255,255,.06); border-radius: 5px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 5px; transition: width 1.2s ease; width: 0; }
+    .bar-fill.red { background: var(--red); }
+    .bar-fill.amber { background: var(--amber); }
+    .bar-fill.green { background: var(--green); }
+    .bar-pct { font-family: 'DM Mono', monospace; font-size: .75rem; color: var(--muted); min-width: 40px; text-align: right; }
+
+    /* CASE CARDS */
+    .cases-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-top: 2rem; }
+    .case-card {
+      background: var(--card); border: 1px solid rgba(255,255,255,.06); padding: 2rem;
+      position: relative; overflow: hidden;
+    }
+    .case-card::after { content:''; position:absolute; inset:0; background: linear-gradient(135deg, transparent 60%, rgba(192,57,43,.04)); }
+    .case-badge {
+      display: inline-block; font-family: 'DM Mono', monospace; font-size: .6rem;
+      letter-spacing: .12em; text-transform: uppercase;
+      padding: .25rem .65rem; margin-bottom: 1rem;
+      border-radius: 2px;
+    }
+    .badge-red { background: var(--red-soft); color: var(--red); }
+    .badge-amber { background: rgba(245,166,35,.12); color: var(--amber); }
+    .case-title { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--cream); margin-bottom: .75rem; }
+    .case-text { font-size: .88rem; color: var(--muted); line-height: 1.7; }
+    .case-source { font-family: 'DM Mono', monospace; font-size: .65rem; color: rgba(138,138,122,.5); margin-top: 1rem; text-transform: uppercase; letter-spacing: .08em; }
+
+    /* COMPARISON TABLE */
+    .table-wrap { overflow-x: auto; margin-top: 2rem; }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    thead th { font-family: 'DM Mono', monospace; font-size: .65rem; letter-spacing: .12em; text-transform: uppercase; color: var(--amber); padding: 1rem 1.25rem; text-align: left; border-bottom: 1px solid rgba(245,166,35,.2); }
+    tbody tr { border-bottom: 1px solid rgba(255,255,255,.04); transition: background .2s; }
+    tbody tr:hover { background: var(--card); }
+    tbody td { padding: 1rem 1.25rem; color: var(--muted); vertical-align: top; }
+    tbody td:first-child { color: var(--cream); font-weight: 500; }
+    .dot-red::before { content:'●'; color: var(--red); margin-right: .4rem; font-size: .7rem; }
+    .dot-amber::before { content:'●'; color: var(--amber); margin-right: .4rem; font-size: .7rem; }
+    .dot-green::before { content:'●'; color: var(--green); margin-right: .4rem; font-size: .7rem; }
+
+    /* INFOGRAPH */
+    .info-strip { background: var(--red); padding: 4rem 2rem; text-align: center; }
+    .info-strip-inner { max-width: 1000px; margin: 0 auto; }
+    .info-strip h3 { font-family: 'Playfair Display', serif; font-size: clamp(1.5rem, 4vw, 2.8rem); font-weight: 900; color: #fff; margin-bottom: 1rem; }
+    .info-strip p { font-size: 1rem; color: rgba(255,255,255,.75); max-width: 550px; margin: 0 auto 2rem; line-height: 1.7; }
+    .info-strip a { display: inline-block; background: #fff; color: var(--red); padding: .85rem 2rem; text-decoration: none; font-weight: 500; font-size: .88rem; letter-spacing: .06em; text-transform: uppercase; transition: opacity .2s; }
+    .info-strip a:hover { opacity: .85; }
+
+    footer { background: var(--surface); border-top: 1px solid rgba(245,166,35,.1); padding: 3rem 2rem 2rem; text-align: center; }
+    .footer-inner { max-width: 1200px; margin: 0 auto; }
+    .footer-logo { font-family: 'Playfair Display', serif; font-size: 1.5rem; color: var(--amber); margin-bottom: 1rem; }
+    .footer-links { display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; list-style: none; margin-bottom: 2rem; }
+    .footer-links a { color: var(--muted); text-decoration: none; font-size: .82rem; letter-spacing: .08em; text-transform: uppercase; transition: color .2s; }
+    .footer-links a:hover { color: var(--amber); }
+    .footer-copy { font-size: .75rem; color: var(--muted); border-top: 1px solid rgba(255,255,255,.06); padding-top: 1.5rem; margin-top: 1.5rem; }
+
+    .reveal { opacity: 0; transform: translateY(40px); transition: opacity .7s ease, transform .7s ease; }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .burger { display: flex; }
+      section { padding: 3rem 1.25rem; }
+      .page-header { padding: 8rem 1.25rem 3rem; }
+      .bar-label { min-width: 100px; font-size: .75rem; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html">ODS 8</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Início</a></li>
+    <li><a href="direitos.html">Direitos</a></li>
+    <li><a href="violacoes.html" class="active">Violações</a></li>
+    <li><a href="acao.html">Tome Ação</a></li>
+  </ul>
+  <button class="burger" id="burger"><span></span><span></span><span></span></button>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">Início</a>
+  <a href="direitos.html">Direitos Trabalhistas</a>
+  <a href="violacoes.html">Violações & Dados</a>
+  <a href="acao.html">Tome Ação</a>
+</div>
+
+<div class="page-header">
+  <div class="page-header-inner">
+    <span class="page-tag">Dados & Realidade</span>
+    <h1 class="page-title">Violações<br>& Dados</h1>
+    <p class="page-intro">Os números revelam uma realidade que não pode ser ignorada. Violações trabalhistas afetam milhões de pessoas — inclusive no Brasil.</p>
+  </div>
+</div>
+
+<!-- NÚMEROS DE ALERTA -->
+<section>
+  <p class="section-label reveal">Panorama global</p>
+  <h2 class="section-title reveal">Os números que precisamos mudar</h2>
+  <div class="alert-stats reveal">
+    <div class="alert-stat">
+      <div class="alert-num">49M</div>
+      <div class="alert-desc">pessoas em situação de escravidão moderna no mundo (OIT/Walk Free, 2022)</div>
+    </div>
+    <div class="alert-stat">
+      <div class="alert-num">160M</div>
+      <div class="alert-desc">crianças em trabalho infantil — aumento de 8,4M desde 2016</div>
+    </div>
+    <div class="alert-stat">
+      <div class="alert-num">2,93M</div>
+      <div class="alert-desc">mortes por acidentes e doenças do trabalho por ano (OIT)</div>
+    </div>
+    <div class="alert-stat">
+      <div class="alert-num">23%</div>
+      <div class="alert-desc">de gap salarial médio entre homens e mulheres globalmente</div>
+    </div>
+  </div>
+</section>
+
+<!-- VIOLAÇÕES NO BRASIL -->
+<section style="padding-top:0">
+  <p class="section-label reveal">Realidade brasileira</p>
+  <h2 class="section-title reveal">Violações no Brasil</h2>
+
+  <div class="bar-chart" id="barChart">
+    <div class="bar-row reveal">
+      <span class="bar-label">Trabalho informal</span>
+      <div class="bar-track"><div class="bar-fill amber" data-pct="39"></div></div>
+      <span class="bar-pct">39%</span>
+    </div>
+    <div class="bar-row reveal">
+      <span class="bar-label">Sem FGTS recolhido</span>
+      <div class="bar-track"><div class="bar-fill red" data-pct="28"></div></div>
+      <span class="bar-pct">28%</span>
+    </div>
+    <div class="bar-row reveal">
+      <span class="bar-label">Horas extras não pagas</span>
+      <div class="bar-track"><div class="bar-fill red" data-pct="34"></div></div>
+      <span class="bar-pct">34%</span>
+    </div>
+    <div class="bar-row reveal">
+      <span class="bar-label">Assédio moral no trabalho</span>
+      <div class="bar-track"><div class="bar-fill red" data-pct="52"></div></div>
+      <span class="bar-pct">52%</span>
+    </div>
+    <div class="bar-row reveal">
+      <span class="bar-label">Sem cobertura previdenciária</span>
+      <div class="bar-track"><div class="bar-fill amber" data-pct="33"></div></div>
+      <span class="bar-pct">33%</span>
+    </div>
+    <div class="bar-row reveal">
+      <span class="bar-label">Trabalho infantil (5-17 anos)</span>
+      <div class="bar-track"><div class="bar-fill red" data-pct="5"></div></div>
+      <span class="bar-pct">1,9M</span>
+    </div>
+  </div>
+  <p style="color:var(--muted);font-size:.78rem;margin-top:1.5rem;font-family:'DM Mono',monospace;">Fontes: IBGE PNAD 2023, MTE, OIT Brasil</p>
+</section>
+
+<!-- CASOS EMBLEMATICOS -->
+<section style="padding-top:0">
+  <p class="section-label reveal">Casos reais</p>
+  <h2 class="section-title reveal">Tipos de Violação Mais Comuns</h2>
+  <div class="cases-grid">
+    <div class="case-card reveal">
+      <span class="case-badge badge-red">Crítico</span>
+      <h3 class="case-title">Trabalho Análogo à Escravidão</h3>
+      <p class="case-text">Trabalhadores resgatados em condições degradantes no Brasil: sem salário, com dívidas forçadas, privação de liberdade. O Ministério do Trabalho resgata, em média, 3 mil trabalhadores por ano nessa situação.</p>
+      <div class="case-source">Fonte: MTE — Operações de Fiscalização</div>
+    </div>
+    <div class="case-card reveal">
+      <span class="case-badge badge-red">Crítico</span>
+      <h3 class="case-title">Trabalho Infantil no Campo</h3>
+      <p class="case-text">Crianças a partir de 5 anos trabalham na colheita de sisal, cana e tabaco. A exposição a agrotóxicos e esforço físico extremo causam danos permanentes ao desenvolvimento.</p>
+      <div class="case-source">Fonte: IBGE PNAD Contínua 2023</div>
+    </div>
+    <div class="case-card reveal">
+      <span class="case-badge badge-amber">Alerta</span>
+      <h3 class="case-title">Plataformas Digitais e Uberização</h3>
+      <p class="case-text">Milhões de entregadores e motoristas trabalham sem vínculos formais, sem proteção social, sem limite de jornada e expostos a riscos constantes, enquanto plataformas lucram sem arcar com obrigações trabalhistas.</p>
+      <div class="case-source">Fonte: FGV IBRE, Pesquisa Uberização 2023</div>
+    </div>
+    <div class="case-card reveal">
+      <span class="case-badge badge-amber">Alerta</span>
+      <h3 class="case-title">Assédio e Discriminação de Gênero</h3>
+      <p class="case-text">Mulheres negras recebem em média 44% menos do que homens brancos para funções equivalentes. O assédio sexual e moral no trabalho é subnotificado por medo de demissão e falta de canais seguros de denúncia.</p>
+      <div class="case-source">Fonte: IBGE, Desigualdades Sociais por Cor e Raça 2022</div>
+    </div>
+    <div class="case-card reveal">
+      <span class="case-badge badge-red">Crítico</span>
+      <h3 class="case-title">Acidentes de Trabalho Evitáveis</h3>
+      <p class="case-text">O Brasil registra mais de 600 mil acidentes de trabalho por ano, com mais de 2.500 mortes. Grande parte é evitável com uso adequado de EPIs e condições seguras — que empregadores não fornecem.</p>
+      <div class="case-source">Fonte: AEAT — Anuário Estatístico de Acidentes do Trabalho</div>
+    </div>
+    <div class="case-card reveal">
+      <span class="case-badge badge-amber">Alerta</span>
+      <h3 class="case-title">Terceirização e Precarização</h3>
+      <p class="case-text">Trabalhadores terceirizados recebem em média 24% menos, têm menos benefícios e maior rotatividade. A reforma trabalhista de 2017 expandiu a terceirização irrestrita, aprofundando essa desigualdade.</p>
+      <div class="case-source">Fonte: DIEESE, Nota Técnica 2023</div>
+    </div>
+  </div>
+</section>
+
+<!-- TABELA COMPARATIVA -->
+<section style="padding-top:0">
+  <p class="section-label reveal">Comparação</p>
+  <h2 class="section-title reveal">Grupos Mais Vulneráveis</h2>
+  <div class="table-wrap reveal">
+    <table>
+      <thead>
+        <tr>
+          <th>Grupo</th>
+          <th>Principal Violação</th>
+          <th>Impacto Salarial</th>
+          <th>Risco</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Mulheres Negras</td>
+          <td>Discriminação salarial + assédio</td>
+          <td>−44% vs homem branco</td>
+          <td class="dot-red">Crítico</td>
+        </tr>
+        <tr>
+          <td>Trabalhadores Rurais</td>
+          <td>Jornada excessiva, sem proteção</td>
+          <td>−35% vs trabalhador urbano</td>
+          <td class="dot-red">Crítico</td>
+        </tr>
+        <tr>
+          <td>Trabalhadores de Plataforma</td>
+          <td>Ausência de vínculo formal</td>
+          <td>Sem proteção social</td>
+          <td class="dot-red">Crítico</td>
+        </tr>
+        <tr>
+          <td>Imigrantes</td>
+          <td>Trabalho forçado, tráfico</td>
+          <td>Frequentemente zero</td>
+          <td class="dot-red">Crítico</td>
+        </tr>
+        <tr>
+          <td>Jovens (18-24 anos)</td>
+          <td>Informalidade, estágio ilegal</td>
+          <td>−28% vs adultos</td>
+          <td class="dot-amber">Alto</td>
+        </tr>
+        <tr>
+          <td>Pessoas com Deficiência</td>
+          <td>Barreiras de acesso + discriminação</td>
+          <td>−25% em média</td>
+          <td class="dot-amber">Alto</td>
+        </tr>
+        <tr>
+          <td>Trabalhadores 50+</td>
+          <td>Dificuldade recolocação, demissão</td>
+          <td>Variável</td>
+          <td class="dot-amber">Moderado</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="info-strip">
+  <div class="info-strip-inner">
+    <h3>O que você pode fazer diante dessa realidade?</h3>
+    <p>Conhecimento é o primeiro passo. O segundo é agir — individualmente e coletivamente.</p>
+    <a href="acao.html">Descubra como agir →</a>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">ODS 8</div>
+    <ul class="footer-links">
+      <li><a href="index.html">Início</a></li>
+      <li><a href="direitos.html">Direitos</a></li>
+      <li><a href="violacoes.html">Violações</a></li>
+      <li><a href="acao.html">Tome Ação</a></li>
+    </ul>
+    <div class="footer-copy">© 2025 ODS 8 — Proteção de Direitos Trabalhistas. Material educativo.</div>
+  </div>
+</footer>
+
+<script>
+  const burger = document.getElementById('burger');
+  const menu = document.getElementById('mobileMenu');
+  burger.addEventListener('click', () => menu.classList.toggle('open'));
+
+  const reveals = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        // Animate bars
+        e.target.querySelectorAll('.bar-fill').forEach(bar => {
+          const pct = bar.dataset.pct;
+          setTimeout(() => { bar.style.width = pct + '%'; }, 200);
+        });
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => obs.observe(el));
+
+  // Also animate bars when parent row becomes visible
+  document.querySelectorAll('.bar-row').forEach(row => {
+    const barObs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          const fill = e.target.querySelector('.bar-fill');
+          if (fill) setTimeout(() => { fill.style.width = fill.dataset.pct + '%'; }, 200);
+          barObs.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.5 });
+    barObs.observe(row);
+  });
+</script>
+</body>
+</html>

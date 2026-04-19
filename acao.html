@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tome Ação — ODS 8</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&family=DM+Mono&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0a0a08; --surface: #111110; --card: #1a1a17;
+      --amber: #f5a623; --amber-dim: #c47d0e; --cream: #f2ead8;
+      --muted: #8a8a7a; --white: #faf8f2;
+      --green: #27ae60; --green-soft: rgba(39,174,96,.12);
+    }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--white); font-family: 'DM Sans', sans-serif; font-weight: 300; overflow-x: hidden; }
+
+    nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 1rem 2rem; background: rgba(10,10,8,.85); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(245,166,35,.12); }
+    .nav-logo { font-family: 'Playfair Display', serif; font-size: 1.15rem; color: var(--amber); text-decoration: none; }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; transition: color .25s; }
+    .nav-links a:hover, .nav-links a.active { color: var(--amber); }
+    .burger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; }
+    .burger span { width: 26px; height: 2px; background: var(--cream); }
+    .mobile-menu { display: none; flex-direction: column; position: fixed; top: 64px; left: 0; right: 0; background: var(--surface); z-index: 99; border-bottom: 1px solid rgba(245,166,35,.15); }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a { color: var(--cream); text-decoration: none; padding: 1rem 2rem; border-bottom: 1px solid rgba(255,255,255,.05); }
+    .mobile-menu a:hover { background: var(--card); color: var(--amber); }
+
+    /* HERO DA PÁGINA */
+    .page-hero {
+      min-height: 75vh; display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 0 2rem 5rem; position: relative; overflow: hidden;
+    }
+    .hero-bg-acao {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 60% 70% at 30% 40%, rgba(39,174,96,.08) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 50% at 80% 70%, rgba(245,166,35,.06) 0%, transparent 60%),
+        var(--bg);
+    }
+    .hero-grid { position:absolute;inset:0;background-image:linear-gradient(rgba(39,174,96,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(39,174,96,.03) 1px,transparent 1px);background-size:60px 60px; }
+    .page-tag { font-family:'DM Mono',monospace;font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--green);margin-bottom:1rem;display:block;position:relative; animation: fadeUp .7s ease both; }
+    .page-title { font-family:'Playfair Display',serif;font-size:clamp(2.5rem,8vw,6rem);font-weight:900;color:var(--cream);line-height:1;position:relative;animation:fadeUp .7s .1s ease both; }
+    .page-title span { color: var(--amber); }
+    .page-intro { color:var(--muted);font-size:1.05rem;line-height:1.8;max-width:560px;position:relative;margin-top:1.5rem;animation:fadeUp .7s .2s ease both; }
+
+    section { padding: 5rem 2rem; max-width: 1200px; margin: 0 auto; }
+    .section-label { font-family:'DM Mono',monospace;font-size:.65rem;letter-spacing:.18em;text-transform:uppercase;color:var(--amber);margin-bottom:1rem; }
+    .section-title { font-family:'Playfair Display',serif;font-size:clamp(1.8rem,4vw,3rem);font-weight:700;color:var(--cream);margin-bottom:2rem; }
+
+    /* STEPS */
+    .steps { display: flex; flex-direction: column; gap: 0; }
+    .step {
+      display: grid; grid-template-columns: 80px 1fr;
+      gap: 2rem; align-items: start;
+      padding: 2.5rem 0;
+      border-bottom: 1px solid rgba(255,255,255,.06);
+      position: relative;
+      transition: padding .3s;
+    }
+    .step:first-child { padding-top: 0; }
+    .step-num {
+      font-family: 'Playfair Display', serif; font-size: 4rem; font-weight: 900;
+      color: rgba(245,166,35,.15); line-height: 1;
+      transition: color .3s;
+    }
+    .step:hover .step-num { color: rgba(245,166,35,.4); }
+    .step-content {}
+    .step-title { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--cream); margin-bottom: .75rem; }
+    .step-text { font-size: .9rem; color: var(--muted); line-height: 1.8; margin-bottom: 1rem; }
+    .step-tags { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .tag {
+      font-family: 'DM Mono', monospace; font-size: .62rem;
+      letter-spacing: .1em; text-transform: uppercase;
+      background: rgba(245,166,35,.08); color: var(--amber);
+      padding: .25rem .65rem; border-radius: 2px;
+    }
+    .tag.green { background: var(--green-soft); color: var(--green); }
+
+    /* RESOURCES */
+    .resources-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px,1fr)); gap: 1rem; margin-top: 2rem; }
+    .resource-card {
+      background: var(--card); border: 1px solid rgba(245,166,35,.08);
+      padding: 1.75rem; display: flex; flex-direction: column; gap: .5rem;
+      transition: border-color .3s, transform .3s;
+    }
+    .resource-card:hover { border-color: rgba(245,166,35,.3); transform: translateY(-3px); }
+    .resource-type { font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted); }
+    .resource-name { font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--cream); }
+    .resource-desc { font-size:.85rem;color:var(--muted);line-height:1.6; }
+    .resource-link {
+      display: inline-flex; align-items: center; gap: .35rem;
+      font-size:.8rem;color:var(--amber);text-decoration:none;
+      margin-top:.5rem;letter-spacing:.04em;
+      transition: gap .2s;
+    }
+    .resource-link:hover { gap: .6rem; }
+
+    /* DENÚNCIA */
+    .denuncia-box {
+      background: linear-gradient(135deg, var(--card) 0%, #1e1e1a 100%);
+      border: 1px solid rgba(39,174,96,.2);
+      border-left: 4px solid var(--green);
+      padding: 3rem; margin-top: 3rem;
+    }
+    .denuncia-box h3 { font-family:'Playfair Display',serif;font-size:1.6rem;color:var(--cream);margin-bottom:1rem; }
+    .denuncia-box p { color:var(--muted);line-height:1.8;margin-bottom:1.5rem;max-width:600px; }
+    .channels { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap: 1rem; }
+    .channel {
+      background: var(--surface); border: 1px solid rgba(39,174,96,.1);
+      padding: 1.5rem; display: flex; flex-direction: column; gap: .4rem;
+    }
+    .channel-icon { font-size: 1.5rem; }
+    .channel-name { font-weight: 500; color: var(--cream); font-size: .9rem; }
+    .channel-num { font-family:'DM Mono',monospace;font-size:1.1rem;color:var(--green); }
+    .channel-desc { font-size:.78rem;color:var(--muted);line-height:1.5; }
+
+    /* QUIZ */
+    .quiz-wrap {
+      background: var(--card); border: 1px solid rgba(245,166,35,.1);
+      padding: 3rem; margin-top: 0;
+    }
+    .quiz-wrap h3 { font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--cream);margin-bottom:.5rem; }
+    .quiz-wrap p { color:var(--muted);font-size:.9rem;margin-bottom:2rem; }
+    .quiz-question { font-weight:500;color:var(--cream);margin-bottom:1rem;line-height:1.6; }
+    .quiz-options { display:flex;flex-direction:column;gap:.65rem; }
+    .quiz-option {
+      background: var(--surface); border: 1px solid rgba(255,255,255,.06);
+      padding: 1rem 1.25rem; cursor: pointer;
+      color: var(--muted); font-size:.9rem;
+      text-align:left; width:100%;
+      transition: border-color .2s, color .2s, background .2s;
+    }
+    .quiz-option:hover { border-color:rgba(245,166,35,.3);color:var(--cream); }
+    .quiz-option.correct { border-color:var(--green);background:var(--green-soft);color:var(--green); }
+    .quiz-option.wrong { border-color:#c0392b;background:rgba(192,57,43,.12);color:#c0392b; }
+    .quiz-feedback { margin-top:1rem;font-size:.88rem;line-height:1.7;padding:1rem;display:none; }
+    .quiz-feedback.show { display:block; }
+    .quiz-feedback.ok { background:var(--green-soft);color:var(--green); }
+    .quiz-feedback.no { background:rgba(192,57,43,.12);color:#e57373; }
+    .quiz-next { margin-top:1rem;background:var(--amber);color:#000;border:none;padding:.75rem 1.75rem;font-weight:500;font-size:.88rem;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;display:none;transition:opacity .2s; }
+    .quiz-next.show { display:inline-block; }
+    .quiz-next:hover { opacity:.85; }
+    .quiz-score { font-family:'Playfair Display',serif;font-size:2rem;color:var(--amber);text-align:center;padding:2rem 0;display:none; }
+
+    /* PLEDGE */
+    .pledge-section {
+      background: var(--amber); color: #000;
+      padding: 5rem 2rem; text-align: center;
+    }
+    .pledge-inner { max-width: 700px; margin: 0 auto; }
+    .pledge-section h3 { font-family:'Playfair Display',serif;font-size:clamp(1.8rem,5vw,3rem);font-weight:900;margin-bottom:1rem; }
+    .pledge-section p { font-size:1rem;opacity:.7;margin-bottom:2.5rem;line-height:1.8; }
+    .pledge-items { display:flex;flex-direction:column;gap:.75rem;margin-bottom:2.5rem;text-align:left; }
+    .pledge-item { display:flex;align-items:flex-start;gap:.75rem;font-size:.95rem; }
+    .pledge-item input[type=checkbox] { width:18px;height:18px;flex-shrink:0;margin-top:2px;cursor:pointer;accent-color:#000; }
+    .pledge-btn {
+      background: #000; color: var(--amber);
+      border:none; padding:1rem 3rem;
+      font-family:'DM Sans',sans-serif;font-weight:500;font-size:.95rem;
+      letter-spacing:.06em;text-transform:uppercase;cursor:pointer;
+      transition:opacity .2s;
+    }
+    .pledge-btn:hover { opacity:.8; }
+    .pledge-done { display:none;background:#000;color:var(--amber);padding:1.5rem 2rem;margin-top:1rem;font-family:'Playfair Display',serif;font-size:1.2rem; }
+
+    footer { background: var(--surface); border-top: 1px solid rgba(245,166,35,.1); padding: 3rem 2rem 2rem; text-align: center; }
+    .footer-inner { max-width: 1200px; margin: 0 auto; }
+    .footer-logo { font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--amber);margin-bottom:1rem; }
+    .footer-links { display:flex;justify-content:center;gap:2rem;flex-wrap:wrap;list-style:none;margin-bottom:2rem; }
+    .footer-links a { color:var(--muted);text-decoration:none;font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;transition:color .2s; }
+    .footer-links a:hover { color:var(--amber); }
+    .footer-copy { font-size:.75rem;color:var(--muted);border-top:1px solid rgba(255,255,255,.06);padding-top:1.5rem;margin-top:1.5rem; }
+
+    .reveal { opacity:0;transform:translateY(40px);transition:opacity .7s ease,transform .7s ease; }
+    .reveal.visible { opacity:1;transform:none; }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none} }
+
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .burger { display: flex; }
+      .page-hero { padding: 0 1.25rem 3.5rem; min-height: 65vh; }
+      section { padding: 3rem 1.25rem; }
+      .step { grid-template-columns: 50px 1fr; gap: 1rem; }
+      .step-num { font-size: 2.5rem; }
+      .denuncia-box { padding: 2rem 1.5rem; }
+      .quiz-wrap { padding: 2rem 1.5rem; }
+      .pledge-section { padding: 3.5rem 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html">ODS 8</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Início</a></li>
+    <li><a href="direitos.html">Direitos</a></li>
+    <li><a href="violacoes.html">Violações</a></li>
+    <li><a href="acao.html" class="active">Tome Ação</a></li>
+  </ul>
+  <button class="burger" id="burger"><span></span><span></span><span></span></button>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">Início</a>
+  <a href="direitos.html">Direitos Trabalhistas</a>
+  <a href="violacoes.html">Violações & Dados</a>
+  <a href="acao.html">Tome Ação</a>
+</div>
+
+<div class="page-hero">
+  <div class="hero-bg-acao"></div>
+  <div class="hero-grid"></div>
+  <span class="page-tag">Mudança começa aqui</span>
+  <h1 class="page-title">Tome <span>Ação</span></h1>
+  <p class="page-intro">Transformar a realidade dos direitos trabalhistas requer atitude — individual e coletiva. Aqui está o que você pode fazer agora.</p>
+</div>
+
+<!-- PASSOS -->
+<section>
+  <p class="section-label reveal">Por onde começar</p>
+  <h2 class="section-title reveal">Ações Concretas</h2>
+  <div class="steps">
+
+    <div class="step reveal">
+      <div class="step-num">01</div>
+      <div class="step-content">
+        <h3 class="step-title">Conheça seus próprios direitos</h3>
+        <p class="step-text">Antes de agir, é fundamental entender o que a lei garante. Leia sua carteira de trabalho, seu contrato, seu holerite. Compare com o que você recebe de fato. Muitas violações passam despercebidas porque trabalhadores desconhecem seus direitos básicos.</p>
+        <div class="step-tags">
+          <span class="tag">Individual</span>
+          <span class="tag green">Imediato</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="step reveal">
+      <div class="step-num">02</div>
+      <div class="step-content">
+        <h3 class="step-title">Denuncie violações aos órgãos competentes</h3>
+        <p class="step-text">Se você ou alguém que conhece está tendo direitos violados, denuncie. O Brasil possui canais gratuitos e confidenciais. A inação perpetua o ciclo de abuso. Sua denúncia pode mudar a vida de dezenas de colegas de trabalho.</p>
+        <div class="step-tags">
+          <span class="tag">Individual</span>
+          <span class="tag">Coletivo</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="step reveal">
+      <div class="step-num">03</div>
+      <div class="step-content">
+        <h3 class="step-title">Participe do sindicato da sua categoria</h3>
+        <p class="step-text">Sindicatos negociam coletivamente e têm poder que trabalhadores individuais não têm. Filie-se, participe das assembleias, vote nas eleições sindicais. Um sindicato forte depende de membros ativos, não apenas de pagadores de mensalidade.</p>
+        <div class="step-tags">
+          <span class="tag green">Coletivo</span>
+          <span class="tag">Político</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="step reveal">
+      <div class="step-num">04</div>
+      <div class="step-content">
+        <h3 class="step-title">Consuma com consciência</h3>
+        <p class="step-text">Pesquise as práticas trabalhistas das empresas antes de comprar. Priorize marcas certificadas pelo Selo de Empresa Cidadã, B Corp ou que publiquem relatórios ESG com compromissos concretos. Seu bolso tem poder de transformação.</p>
+        <div class="step-tags">
+          <span class="tag">Individual</span>
+          <span class="tag">Mercado</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="step reveal">
+      <div class="step-num">05</div>
+      <div class="step-content">
+        <h3 class="step-title">Pressione politicamente</h3>
+        <p class="step-text">Acompanhe votações que afetam direitos trabalhistas. Contate representantes eleitos. Apoie candidatos comprometidos com o trabalho decente. Participe de audiências públicas. A legislação trabalhista é moldada por quem tem voz política.</p>
+        <div class="step-tags">
+          <span class="tag green">Político</span>
+          <span class="tag">Coletivo</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="step reveal">
+      <div class="step-num">06</div>
+      <div class="step-content">
+        <h3 class="step-title">Eduque e compartilhe</h3>
+        <p class="step-text">Compartilhe informação sobre direitos trabalhistas com amigos, família e redes sociais. Organize rodas de conversa no seu ambiente de trabalho. Conhecimento é a base da resistência coletiva. Cada pessoa que você informa é um potencial agente de mudança.</p>
+        <div class="step-tags">
+          <span class="tag green">Multiplicador</span>
+          <span class="tag">Educação</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- CANAIS DE DENÚNCIA -->
+<section style="padding-top:0">
+  <p class="section-label reveal">Denúncia</p>
+  <h2 class="section-title reveal">Canais para Denunciar</h2>
+  <div class="denuncia-box reveal">
+    <h3>Seus direitos foram violados? Denuncie.</h3>
+    <p>O Brasil possui canais gratuitos e, em muitos casos, anônimos para reportar violações trabalhistas. A denúncia é um direito e um ato de responsabilidade coletiva.</p>
+    <div class="channels">
+      <div class="channel">
+        <div class="channel-icon">📞</div>
+        <div class="channel-name">Disque Trabalho</div>
+        <div class="channel-num">158</div>
+        <div class="channel-desc">Canal gratuito do Ministério do Trabalho e Emprego. Recebe denúncias de violações trabalhistas e trabalho infantil.</div>
+      </div>
+      <div class="channel">
+        <div class="channel-icon">🚨</div>
+        <div class="channel-name">Disque Direitos Humanos</div>
+        <div class="channel-num">100</div>
+        <div class="channel-desc">Para denúncias de trabalho escravo, tráfico de pessoas e violações graves de direitos humanos. Funciona 24h.</div>
+      </div>
+      <div class="channel">
+        <div class="channel-icon">👩‍⚖️</div>
+        <div class="channel-name">Ministério Público do Trabalho</div>
+        <div class="channel-num">mpt.mp.br</div>
+        <div class="channel-desc">Aceita denúncias online pelo portal. Atua em casos de irregularidades coletivas e graves violações trabalhistas.</div>
+      </div>
+      <div class="channel">
+        <div class="channel-icon">🏛️</div>
+        <div class="channel-name">Auditor Fiscal do Trabalho</div>
+        <div class="channel-num">gov.br/trabalho</div>
+        <div class="channel-desc">Solicite fiscalização ao MTE online. Fiscais podem intimar empregadores e aplicar multas por irregularidades.</div>
+      </div>
+      <div class="channel">
+        <div class="channel-icon">⚖️</div>
+        <div class="channel-name">Justiça do Trabalho</div>
+        <div class="channel-num">tst.jus.br</div>
+        <div class="channel-desc">Para reclamar direitos não pagos. Procure um advogado ou sindicato. Há possibilidade de assistência jurídica gratuita.</div>
+      </div>
+      <div class="channel">
+        <div class="channel-icon">📱</div>
+        <div class="channel-name">CTPS Digital</div>
+        <div class="channel-num">App Carteira de Trabalho</div>
+        <div class="channel-desc">Verifique seus registros de emprego, salário e jornada. Inconsistências podem ser denunciadas diretamente pelo app.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RECURSOS -->
+<section style="padding-top:0">
+  <p class="section-label reveal">Saiba mais</p>
+  <h2 class="section-title reveal">Recursos e Organizações</h2>
+  <div class="resources-grid">
+    <div class="resource-card reveal">
+      <div class="resource-type">Internacional</div>
+      <div class="resource-name">OIT — Organização Internacional do Trabalho</div>
+      <p class="resource-desc">Relatórios globais, convenções e dados sobre trabalho decente no mundo todo.</p>
+      <a class="resource-link" href="https://www.ilo.org/brasilia" target="_blank">ilo.org/brasilia →</a>
+    </div>
+    <div class="resource-card reveal">
+      <div class="resource-type">Nacional</div>
+      <div class="resource-name">MTE — Ministério do Trabalho e Emprego</div>
+      <p class="resource-desc">Legislação, fiscalização, carteira de trabalho digital e canais de denúncia.</p>
+      <a class="resource-link" href="https://www.gov.br/trabalho" target="_blank">gov.br/trabalho →</a>
+    </div>
+    <div class="resource-card reveal">
+      <div class="resource-type">Pesquisa</div>
+      <div class="resource-name">DIEESE</div>
+      <p class="resource-desc">Análises sobre salários, emprego, negociações coletivas e condições de trabalho no Brasil.</p>
+      <a class="resource-link" href="https://www.dieese.org.br" target="_blank">dieese.org.br →</a>
+    </div>
+    <div class="resource-card reveal">
+      <div class="resource-type">Advocacia</div>
+      <div class="resource-name">Reporter Brasil</div>
+      <p class="resource-desc">Jornalismo investigativo sobre trabalho escravo, cadeias produtivas e direitos trabalhistas.</p>
+      <a class="resource-link" href="https://reporterbrasil.org.br" target="_blank">reporterbrasil.org.br →</a>
+    </div>
+    <div class="resource-card reveal">
+      <div class="resource-type">Global</div>
+      <div class="resource-name">Walk Free Foundation</div>
+      <p class="resource-desc">Índice Global de Escravidão Moderna e relatórios sobre trabalho forçado ao redor do mundo.</p>
+      <a class="resource-link" href="https://www.walkfree.org" target="_blank">walkfree.org →</a>
+    </div>
+    <div class="resource-card reveal">
+      <div class="resource-type">ONU Brasil</div>
+      <div class="resource-name">PNUD — ODS no Brasil</div>
+      <p class="resource-desc">Acompanhe os indicadores do ODS 8 no Brasil e as metas da Agenda 2030.</p>
+      <a class="resource-link" href="https://www.undp.org/pt/brazil" target="_blank">undp.org/brazil →</a>
+    </div>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section style="padding-top:0">
+  <p class="section-label reveal">Teste seu conhecimento</p>
+  <h2 class="section-title reveal">Quiz — Você Sabe seus Direitos?</h2>
+  <div class="quiz-wrap reveal" id="quizWrap">
+    <h3>Pequeno Teste</h3>
+    <p>Responda as perguntas e descubra o quanto você conhece seus direitos trabalhistas.</p>
+    <div id="quizContent">
+      <div class="quiz-question" id="quizQuestion"></div>
+      <div class="quiz-options" id="quizOptions"></div>
+      <div class="quiz-feedback" id="quizFeedback"></div>
+      <button class="quiz-next" id="quizNext">Próxima →</button>
+    </div>
+    <div class="quiz-score" id="quizScore"></div>
+  </div>
+</section>
+
+<!-- PLEDGE -->
+<div class="pledge-section">
+  <div class="pledge-inner">
+    <h3>Faça seu compromisso</h3>
+    <p>Assuma um compromisso pessoal com a promoção do trabalho digno. Marque os itens com os quais você se compromete:</p>
+    <div class="pledge-items">
+      <label class="pledge-item"><input type="checkbox" id="p1"> Vou verificar meus direitos trabalhistas e garantir que estão sendo respeitados</label>
+      <label class="pledge-item"><input type="checkbox" id="p2"> Vou denunciar situações de trabalho irregular que conheço</label>
+      <label class="pledge-item"><input type="checkbox" id="p3"> Vou pesquisar as práticas trabalhistas das empresas onde compro</label>
+      <label class="pledge-item"><input type="checkbox" id="p4"> Vou compartilhar informações sobre direitos trabalhistas com minha rede</label>
+      <label class="pledge-item"><input type="checkbox" id="p5"> Vou acompanhar votações que afetam direitos trabalhistas</label>
+    </div>
+    <button class="pledge-btn" id="pledgeBtn">Confirmar meu compromisso</button>
+    <div class="pledge-done" id="pledgeDone">✓ Compromisso assumido. Juntos, construímos um trabalho mais digno para todos.</div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">ODS 8</div>
+    <ul class="footer-links">
+      <li><a href="index.html">Início</a></li>
+      <li><a href="direitos.html">Direitos</a></li>
+      <li><a href="violacoes.html">Violações</a></li>
+      <li><a href="acao.html">Tome Ação</a></li>
+    </ul>
+    <div class="footer-copy">© 2025 ODS 8 — Proteção de Direitos Trabalhistas. Material educativo.</div>
+  </div>
+</footer>
+
+<script>
+  // Nav
+  const burger = document.getElementById('burger');
+  const mobileMenu = document.getElementById('mobileMenu');
+  burger.addEventListener('click', () => mobileMenu.classList.toggle('open'));
+
+  // Reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver(e => e.forEach(x => { if (x.isIntersecting) { x.target.classList.add('visible'); obs.unobserve(x.target); } }), { threshold: 0.1 });
+  reveals.forEach(el => obs.observe(el));
+
+  // Quiz
+  const quiz = [
+    {
+      q: "Qual é o adicional mínimo sobre a hora normal para horas extras no Brasil?",
+      opts: ["25%", "50%", "100%", "30%"],
+      correct: 1,
+      feedback: "Correto! A Constituição de 1988 (Art. 7º, XVI) garante remuneração de pelo menos 50% acima da hora normal para horas extras. Acordos coletivos podem prever percentuais maiores."
+    },
+    {
+      q: "Quantos dias de férias anuais têm direito os trabalhadores CLT?",
+      opts: ["20 dias", "25 dias", "30 dias", "15 dias"],
+      correct: 2,
+      feedback: "Correto! Trabalhadores têm direito a 30 dias corridos de férias por ano trabalhado, acrescidos de 1/3 a mais do salário normal (CLT, Art. 129)."
+    },
+    {
+      q: "O que significa a sigla FGTS?",
+      opts: ["Fundo Geral de Trabalho e Salário", "Fundo de Garantia do Tempo de Serviço", "Fundo Garantido de Trabalho Social", "Fundo Geral de Trabalhadores e Sindicatos"],
+      correct: 1,
+      feedback: "Correto! FGTS é o Fundo de Garantia do Tempo de Serviço. O empregador deve depositar mensalmente 8% do salário do trabalhador. Em caso de demissão sem justa causa, o trabalhador recebe saque + multa de 40%."
+    },
+    {
+      q: "Em caso de acidente de trabalho, o empregador é obrigado a emitir:",
+      opts: ["Boletim de Ocorrência", "CAT — Comunicação de Acidente de Trabalho", "Declaração de Isenção", "Relatório de Segurança Interna"],
+      correct: 1,
+      feedback: "Correto! A CAT (Comunicação de Acidente de Trabalho) é obrigatória e deve ser emitida até o 1º dia útil após o acidente. É por ela que o trabalhador acessa os benefícios do INSS."
+    },
+    {
+      q: "Qual é o prazo de aviso prévio mínimo para um trabalhador com 1 ano de empresa?",
+      opts: ["15 dias", "30 dias", "45 dias", "60 dias"],
+      correct: 1,
+      feedback: "Correto! O aviso prévio mínimo é de 30 dias. A partir do segundo ano, são acrescidos 3 dias por ano trabalhado (limitado a 90 dias no total), conforme a Lei 12.506/2011."
+    }
+  ];
+
+  let current = 0, score = 0, answered = false;
+
+  function renderQuestion() {
+    const q = quiz[current];
+    document.getElementById('quizQuestion').textContent = `${current+1}/${quiz.length} — ${q.q}`;
+    const opts = document.getElementById('quizOptions');
+    opts.innerHTML = '';
+    q.opts.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'quiz-option';
+      btn.textContent = opt;
+      btn.addEventListener('click', () => answer(i));
+      opts.appendChild(btn);
+    });
+    document.getElementById('quizFeedback').className = 'quiz-feedback';
+    document.getElementById('quizFeedback').textContent = '';
+    document.getElementById('quizNext').className = 'quiz-next';
+    answered = false;
+  }
+
+  function answer(idx) {
+    if (answered) return;
+    answered = true;
+    const q = quiz[current];
+    const opts = document.querySelectorAll('.quiz-option');
+    opts[q.correct].classList.add('correct');
+    if (idx !== q.correct) opts[idx].classList.add('wrong');
+    else score++;
+    const fb = document.getElementById('quizFeedback');
+    fb.textContent = idx === q.correct ? '✓ ' + q.feedback : '✗ ' + q.feedback;
+    fb.className = 'quiz-feedback show ' + (idx === q.correct ? 'ok' : 'no');
+    document.getElementById('quizNext').className = 'quiz-next show';
+  }
+
+  document.getElementById('quizNext').addEventListener('click', () => {
+    current++;
+    if (current < quiz.length) renderQuestion();
+    else {
+      document.getElementById('quizContent').style.display = 'none';
+      const sc = document.getElementById('quizScore');
+      sc.style.display = 'block';
+      sc.innerHTML = `Você acertou ${score} de ${quiz.length}!<br><span style="font-family:'DM Sans';font-size:1rem;color:var(--muted);">${score >= 4 ? '🏆 Excelente! Você conhece bem seus direitos.' : score >= 2 ? '📚 Bom! Mas vale continuar estudando.' : '💡 Que tal reler a página de Direitos?'}</span>`;
+    }
+  });
+
+  renderQuestion();
+
+  // Pledge
+  document.getElementById('pledgeBtn').addEventListener('click', () => {
+    document.getElementById('pledgeBtn').style.display = 'none';
+    document.getElementById('pledgeDone').style.display = 'block';
+  });
+</script>
+</body>
+</html>

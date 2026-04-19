@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ODS 8 — Trabalho Digno</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&family=DM+Mono&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a08;
+      --surface: #111110;
+      --card: #1a1a17;
+      --amber: #f5a623;
+      --amber-dim: #c47d0e;
+      --cream: #f2ead8;
+      --muted: #8a8a7a;
+      --white: #faf8f2;
+      --red: #c0392b;
+      --green: #27ae60;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--white);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 2rem;
+      background: rgba(10,10,8,.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(245,166,35,.12);
+    }
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.15rem;
+      color: var(--amber);
+      letter-spacing: .04em;
+      text-decoration: none;
+    }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: .85rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      transition: color .25s;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--amber); }
+
+    /* burger */
+    .burger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; }
+    .burger span { width: 26px; height: 2px; background: var(--cream); transition: .3s; }
+
+    /* mobile nav */
+    .mobile-menu {
+      display: none; flex-direction: column; gap: 0;
+      position: fixed; top: 64px; left: 0; right: 0;
+      background: var(--surface); z-index: 99;
+      border-bottom: 1px solid rgba(245,166,35,.15);
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      color: var(--cream); text-decoration: none;
+      padding: 1rem 2rem; font-size: 1rem;
+      border-bottom: 1px solid rgba(255,255,255,.05);
+      transition: background .2s;
+    }
+    .mobile-menu a:hover { background: var(--card); color: var(--amber); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 0 2rem 5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 70% 30%, rgba(245,166,35,.08) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 80% at 10% 80%, rgba(192,57,43,.06) 0%, transparent 60%),
+        var(--bg);
+    }
+    .hero-grid {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(245,166,35,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(245,166,35,.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+    .hero-tag {
+      display: inline-block;
+      font-family: 'DM Mono', monospace;
+      font-size: .7rem;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--amber);
+      border: 1px solid rgba(245,166,35,.3);
+      padding: .35rem .75rem;
+      margin-bottom: 2rem;
+      position: relative;
+      animation: fadeUp .8s ease both;
+    }
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3rem, 9vw, 8rem);
+      font-weight: 900;
+      line-height: .95;
+      color: var(--cream);
+      position: relative;
+      animation: fadeUp .8s .15s ease both;
+    }
+    .hero h1 em {
+      font-style: normal;
+      color: var(--amber);
+      -webkit-text-stroke: 2px var(--amber);
+      color: transparent;
+    }
+    .hero-sub {
+      max-width: 520px;
+      margin-top: 2rem;
+      color: var(--muted);
+      font-size: 1.05rem;
+      line-height: 1.7;
+      position: relative;
+      animation: fadeUp .8s .3s ease both;
+    }
+    .hero-cta {
+      margin-top: 2.5rem;
+      display: flex; gap: 1rem; flex-wrap: wrap;
+      position: relative;
+      animation: fadeUp .8s .45s ease both;
+    }
+    .btn-primary {
+      background: var(--amber);
+      color: #000;
+      border: none;
+      padding: .9rem 2rem;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      font-size: .9rem;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background .25s, transform .2s;
+    }
+    .btn-primary:hover { background: var(--amber-dim); transform: translateY(-2px); }
+    .btn-outline {
+      background: transparent;
+      color: var(--cream);
+      border: 1px solid rgba(242,234,216,.25);
+      padding: .9rem 2rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .9rem;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      transition: border-color .25s, color .25s;
+    }
+    .btn-outline:hover { border-color: var(--amber); color: var(--amber); }
+
+    /* scroll indicator */
+    .scroll-ind {
+      position: absolute; bottom: 2rem; right: 2rem;
+      display: flex; flex-direction: column; align-items: center; gap: .5rem;
+      font-family: 'DM Mono', monospace; font-size: .65rem;
+      letter-spacing: .12em; color: var(--muted); text-transform: uppercase;
+      animation: fadeIn 1.5s 1s both;
+    }
+    .scroll-line {
+      width: 1px; height: 60px;
+      background: linear-gradient(to bottom, var(--amber), transparent);
+      animation: lineGrow 2s 1.5s infinite;
+    }
+
+    /* ── SECTIONS ── */
+    section { padding: 5rem 2rem; max-width: 1200px; margin: 0 auto; }
+
+    .section-label {
+      font-family: 'DM Mono', monospace;
+      font-size: .65rem; letter-spacing: .18em;
+      text-transform: uppercase; color: var(--amber);
+      margin-bottom: 1rem;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 700; line-height: 1.1;
+      color: var(--cream); margin-bottom: 2rem;
+    }
+
+    /* ── STATS STRIP ── */
+    .stats-strip {
+      background: var(--card);
+      border-top: 1px solid rgba(245,166,35,.12);
+      border-bottom: 1px solid rgba(245,166,35,.12);
+      padding: 3rem 2rem;
+    }
+    .stats-inner {
+      max-width: 1200px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 2rem;
+    }
+    .stat { text-align: center; }
+    .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 3.5rem; font-weight: 900;
+      color: var(--amber); line-height: 1;
+    }
+    .stat-label {
+      font-size: .82rem; color: var(--muted);
+      margin-top: .4rem; letter-spacing: .04em;
+    }
+
+    /* ── CARDS ── */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin-top: 3rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(245,166,35,.08);
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+      transition: transform .3s, border-color .3s;
+    }
+    .card::before {
+      content: '';
+      position: absolute; top: 0; left: 0;
+      width: 3px; height: 0;
+      background: var(--amber);
+      transition: height .4s ease;
+    }
+    .card:hover { transform: translateY(-4px); border-color: rgba(245,166,35,.25); }
+    .card:hover::before { height: 100%; }
+    .card-icon { font-size: 2rem; margin-bottom: 1rem; }
+    .card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem; color: var(--cream);
+      margin-bottom: .75rem;
+    }
+    .card-text { font-size: .9rem; color: var(--muted); line-height: 1.7; }
+
+    /* ── QUOTE ── */
+    .quote-section {
+      background: var(--card);
+      border-left: 4px solid var(--amber);
+      padding: 3rem;
+      margin: 4rem 0;
+      position: relative;
+    }
+    .quote-section blockquote {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.2rem, 3vw, 1.8rem);
+      font-style: italic;
+      color: var(--cream);
+      line-height: 1.5;
+    }
+    .quote-author {
+      margin-top: 1.5rem;
+      font-size: .82rem;
+      color: var(--amber);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--surface);
+      border-top: 1px solid rgba(245,166,35,.1);
+      padding: 3rem 2rem 2rem;
+      text-align: center;
+    }
+    .footer-inner { max-width: 1200px; margin: 0 auto; }
+    .footer-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      color: var(--amber);
+      margin-bottom: 1rem;
+    }
+    .footer-links {
+      display: flex; justify-content: center;
+      gap: 2rem; flex-wrap: wrap;
+      list-style: none; margin-bottom: 2rem;
+    }
+    .footer-links a {
+      color: var(--muted); text-decoration: none;
+      font-size: .82rem; letter-spacing: .08em;
+      text-transform: uppercase;
+      transition: color .2s;
+    }
+    .footer-links a:hover { color: var(--amber); }
+    .footer-copy {
+      font-size: .75rem; color: var(--muted);
+      border-top: 1px solid rgba(255,255,255,.06);
+      padding-top: 1.5rem; margin-top: 1.5rem;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; } to { opacity: 1; }
+    }
+    @keyframes lineGrow {
+      0%, 100% { opacity: 1; transform: scaleY(1); }
+      50% { opacity: .3; transform: scaleY(.4); }
+    }
+
+    /* scroll reveal */
+    .reveal {
+      opacity: 0; transform: translateY(40px);
+      transition: opacity .7s ease, transform .7s ease;
+    }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .burger { display: flex; }
+      .hero { padding: 0 1.25rem 4rem; }
+      .hero h1 { font-size: clamp(2.5rem, 13vw, 4.5rem); }
+      section { padding: 3.5rem 1.25rem; }
+      .stats-strip { padding: 2rem 1.25rem; }
+      .quote-section { padding: 2rem 1.5rem; }
+      .scroll-ind { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="index.html">ODS 8</a>
+  <ul class="nav-links">
+    <li><a href="index.html" class="active">Início</a></li>
+    <li><a href="direitos.html">Direitos</a></li>
+    <li><a href="violacoes.html">Violações</a></li>
+    <li><a href="acao.html">Tome Ação</a></li>
+  </ul>
+  <button class="burger" id="burger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">Início</a>
+  <a href="direitos.html">Direitos Trabalhistas</a>
+  <a href="violacoes.html">Violações & Dados</a>
+  <a href="acao.html">Tome Ação</a>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <span class="hero-tag">ODS 8 · Agenda 2030 · ONU</span>
+  <h1>Trabalho<br><em>Digno</em><br>para Todos</h1>
+  <p class="hero-sub">A proteção dos direitos trabalhistas não é um privilégio — é um imperativo de justiça social e desenvolvimento humano sustentável.</p>
+  <div class="hero-cta">
+    <a href="direitos.html" class="btn-primary">Conheça seus Direitos</a>
+    <a href="acao.html" class="btn-outline">Como Agir</a>
+  </div>
+  <div class="scroll-ind">
+    <span>Rolar</span>
+    <div class="scroll-line"></div>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-strip">
+  <div class="stats-inner">
+    <div class="stat reveal">
+      <div class="stat-num">3,3B</div>
+      <div class="stat-label">trabalhadores no mundo</div>
+    </div>
+    <div class="stat reveal">
+      <div class="stat-num">160M</div>
+      <div class="stat-label">crianças em trabalho infantil</div>
+    </div>
+    <div class="stat reveal">
+      <div class="stat-num">25M</div>
+      <div class="stat-label">vítimas de trabalho forçado</div>
+    </div>
+    <div class="stat reveal">
+      <div class="stat-num">2,8B</div>
+      <div class="stat-label">sem proteção social básica</div>
+    </div>
+  </div>
+</div>
+
+<!-- O QUE É ODS 8 -->
+<section>
+  <p class="section-label reveal">Entenda o objetivo</p>
+  <h2 class="section-title reveal">O que é o ODS 8?</h2>
+  <p class="reveal" style="color:var(--muted);font-size:1.05rem;line-height:1.8;max-width:700px;margin-bottom:1rem;">
+    O <strong style="color:var(--cream)">Objetivo de Desenvolvimento Sustentável 8</strong> da ONU promove o crescimento econômico inclusivo e sustentável, o emprego pleno e produtivo e o trabalho decente para todos — até 2030.
+  </p>
+  <p class="reveal" style="color:var(--muted);font-size:1.05rem;line-height:1.8;max-width:700px;">
+    Ele reconhece que o crescimento econômico sem equidade e sem respeito aos direitos fundamentais dos trabalhadores não é verdadeiramente desenvolvimento.
+  </p>
+
+  <div class="cards-grid" style="margin-top:3rem;">
+    <div class="card reveal">
+      <div class="card-icon">⚖️</div>
+      <div class="card-title">Igualdade Salarial</div>
+      <p class="card-text">Garantir remuneração justa e igual para trabalho de igual valor, eliminando discriminação de gênero, raça e origem.</p>
+    </div>
+    <div class="card reveal">
+      <div class="card-icon">🛡️</div>
+      <div class="card-title">Proteção Trabalhista</div>
+      <p class="card-text">Direito a condições seguras de trabalho, proteção contra demissão arbitrária e acesso a benefícios essenciais.</p>
+    </div>
+    <div class="card reveal">
+      <div class="card-icon">🚫</div>
+      <div class="card-title">Erradicação do Trabalho Forçado</div>
+      <p class="card-text">Combate a todas as formas de escravidão moderna, tráfico de pessoas e exploração laboral.</p>
+    </div>
+    <div class="card reveal">
+      <div class="card-icon">👶</div>
+      <div class="card-title">Fim do Trabalho Infantil</div>
+      <p class="card-text">Eliminar completamente o trabalho infantil até 2025 nas piores formas e em todas as formas até 2030.</p>
+    </div>
+  </div>
+</section>
+
+<!-- QUOTE -->
+<div style="max-width:1200px;margin:0 auto;padding:0 2rem;">
+  <div class="quote-section reveal">
+    <blockquote>"O trabalho não é uma mercadoria. Todo trabalhador tem o direito de perseguir seu bem-estar material e seu desenvolvimento espiritual em condições de liberdade e dignidade."</blockquote>
+    <div class="quote-author">— Declaração de Filadélfia, OIT · 1944</div>
+  </div>
+</div>
+
+<!-- POR QUE IMPORTA -->
+<section>
+  <p class="section-label reveal">Relevância</p>
+  <h2 class="section-title reveal">Por que isso importa para você?</h2>
+  <div class="cards-grid">
+    <div class="card reveal">
+      <div class="card-icon">📋</div>
+      <div class="card-title">Seus Direitos São Lei</div>
+      <p class="card-text">A CLT, a Constituição de 1988 e tratados internacionais garantem direitos que muitos trabalhadores desconhecem.</p>
+    </div>
+    <div class="card reveal">
+      <div class="card-icon">💰</div>
+      <div class="card-title">Impacto Econômico</div>
+      <p class="card-text">Trabalhadores protegidos são mais produtivos. Economias com melhor proteção social crescem de forma mais sustentável.</p>
+    </div>
+    <div class="card reveal">
+      <div class="card-icon">🌍</div>
+      <div class="card-title">Responsabilidade Global</div>
+      <p class="card-text">Violações trabalhistas ocorrem em cadeias produtivas globais. O que compramos tem impacto em trabalhadores ao redor do mundo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">ODS 8</div>
+    <p style="color:var(--muted);font-size:.85rem;max-width:400px;margin:0 auto 2rem;">Trabalho Digno e Crescimento Econômico · Agenda 2030</p>
+    <ul class="footer-links">
+      <li><a href="index.html">Início</a></li>
+      <li><a href="direitos.html">Direitos</a></li>
+      <li><a href="violacoes.html">Violações</a></li>
+      <li><a href="acao.html">Tome Ação</a></li>
+    </ul>
+    <div class="footer-copy">© 2025 ODS 8 — Proteção de Direitos Trabalhistas. Material educativo.</div>
+  </div>
+</footer>
+
+<script>
+  // Mobile menu
+  const burger = document.getElementById('burger');
+  const menu = document.getElementById('mobileMenu');
+  burger.addEventListener('click', () => menu.classList.toggle('open'));
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
